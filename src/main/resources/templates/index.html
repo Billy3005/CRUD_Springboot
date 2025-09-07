@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý kế hoạch hàng ngày</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            min-height: 100vh;
+        }
+        .sidebar .nav-link {
+            padding: 12px 20px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .sidebar .nav-link:hover {
+            background-color: #495057;
+            border-radius: 5px;
+        }
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .table thead {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+        }
+        .badge {
+            font-size: 0.9em;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        .stat-card {
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active text-white" href="/">
+                            <i class="fas fa-home me-2"></i> Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="nav-link text-secondary">
+                            <i class="fas fa-calendar me-2"></i> Các ngày
+                        </span>
+                    </li>
+
+                    <li th:each="d : ${dates}" class="nav-item">
+                        <a class="nav-link text-white"
+                           th:href="@{'/tasks/' + ${d}}"
+                           th:text="${#temporals.format(d, 'dd/MM/yyyy')}">
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h3 text-primary fw-bold">
+                    <i class="fas fa-tasks"></i> Quản lý kế hoạch hàng ngày
+                </h1>
+                <a href="/new" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Thêm task mới
+                </a>
+            </div>
+
+            <!-- Task list -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Danh sách công việc</h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(listTasks)}" class="text-center text-muted py-5">
+                        <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                        <h5>Chưa có công việc nào</h5>
+                        <p>Hãy thêm công việc đầu tiên của bạn!</p>
+                        <a href="/new" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Thêm ngay
+                        </a>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(listTasks)}" class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tiêu đề</th>
+                                <th>Mô tả</th>
+                                <th>Thời gian bắt đầu</th>
+                                <th>Thời lượng</th>
+                                <th>Hoàn thành</th>
+                                <th>Hành động</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="task, iterStat : ${listTasks}">
+                                <td th:text="${iterStat.count}">1</td>
+                                <td th:text="${task.title}">Tiêu đề task</td>
+                                <td th:text="${task.description}">Mô tả task</td>
+                                <td th:text="${#temporals.format(task.startTime, 'dd/MM/yyyy HH:mm')}">01/01/2024 08:00</td>
+                                <td><span th:text="${task.durationMinutes}">30</span> phút</td>
+                                <td class="text-center">
+                                    <input type="checkbox"
+                                           th:attr="data-id=${task.id}"
+                                           th:checked="${task.status == 'completed'}"
+                                           onchange="updateTaskStatus(this)">
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a th:href="@{'/edit/' + ${task.id}}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{'/delete/' + ${task.id}}"
+                                           class="btn btn-outline-danger btn-sm"
+                                           onclick="return confirm('Bạn có chắc chắn muốn xóa task này?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card stat-card bg-info">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-light">Tổng số task</h6>
+                                <h2 id="stat-total" th:text="${#lists.size(listTasks)}">0</h2>
+                            </div>
+                            <i class="fas fa-tasks stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card stat-card bg-success">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-light">Đã hoàn thành</h6>
+                                <h2 id="stat-completed" th:text="${#lists.size(listTasks.?[status == 'completed'])}">0</h2>
+                            </div>
+                            <i class="fas fa-check-circle stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card stat-card bg-warning text-dark">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-light">Chờ thực hiện</h6>
+                                <h2 id="stat-pending" th:text="${#lists.size(listTasks.?[status == 'pending'])}">0</h2>
+                            </div>
+                            <i class="fas fa-clock stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        updateStats(); // chạy lần đầu khi mở trang
+    });
+
+    function updateTaskStatus(checkbox) {
+        const taskId = checkbox.getAttribute("data-id");
+        const status = checkbox.checked ? "completed" : "pending";
+
+        fetch('/updateStatus', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `id=${taskId}&status=${status}`
+        })
+            .then(response => response.text())
+            .then(data => {
+                console.log("Updated:", data);
+
+                // cập nhật thống kê ngay sau khi update thành công
+                updateStats();
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function updateStats() {
+        const total = document.querySelectorAll('table tbody tr').length;
+        const completed = document.querySelectorAll('table tbody input[type="checkbox"]:checked').length;
+        const pending = total - completed;
+
+        document.getElementById("stat-total").textContent = total;
+        document.getElementById("stat-completed").textContent = completed;
+        document.getElementById("stat-pending").textContent = pending;
+    }
+</script>
+
+
+
+</body>
+</html>

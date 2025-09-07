@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- @thymesVar id="task" type="com.bao.dailyplan.entities.Task" -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa task - Quản lý kế hoạch hàng ngày</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active text-white" href="/">
+                            <i class="fas fa-home me-2"></i> Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="nav-link text-secondary">
+                            <i class="fas fa-calendar me-2"></i> Các ngày
+                        </span>
+                    </li>
+
+                    <li th:each="d : ${dates}" class="nav-item">
+                        <a class="nav-link text-white"
+                           th:href="@{'/tasks/' + ${d}}"
+                           th:text="${#temporals.format(d, 'dd/MM/yyyy')}">
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-edit"></i> Chỉnh sửa task
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <a href="/" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-edit"></i> Cập nhật thông tin task
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form action="#" th:action="@{/save}" th:object="${task}" method="post">
+                                <input type="hidden" th:field="*{id}">
+
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">
+                                        <i class="fas fa-heading"></i> Tiêu đề <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="title" th:field="*{title}"
+                                           placeholder="Nhập tiêu đề cho task..." required>
+                                    <div class="form-text">Tiêu đề ngắn gọn mô tả công việc cần làm</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">
+                                        <i class="fas fa-align-left"></i> Mô tả chi tiết
+                                    </label>
+                                    <textarea class="form-control" id="description" rows="4" th:field="*{description}"
+                                              placeholder="Mô tả chi tiết về công việc..."></textarea>
+                                    <div class="form-text">Mô tả chi tiết về công việc, cách thực hiện, yêu cầu...</div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="startTime" class="form-label">
+                                                <i class="fas fa-calendar-alt"></i> Thời gian bắt đầu <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="datetime-local" class="form-control" id="startTime"
+                                                   th:field="*{startTime}"
+                                                   th:value="${#temporals.format(task.startTime, 'yyyy-MM-dd''T''HH:mm')}"
+                                                   required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="durationMinutes" class="form-label">
+                                                <i class="fas fa-clock"></i> Thời lượng (phút) <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" class="form-control" id="durationMinutes" th:field="*{durationMinutes}"
+                                                  placeholder="30" required>
+                                            <div class="form-text">Thời gian dự kiến hoàn thành (tính bằng phút)</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info" role="alert">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>Lưu ý:</strong> Sau khi cập nhật, thông tin task sẽ được lưu vào cơ sở dữ liệu.
+                                </div>
+
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a href="/" class="btn btn-outline-secondary me-md-2">
+                                        <i class="fas fa-times"></i> Hủy
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Cập nhật task
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin bổ sung -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">
+                                <i class="fas fa-info-circle"></i> Thông tin task
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <strong>ID:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <span th:text="${task.id}">1</span>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4">
+                                    <strong>Trạng thái hiện tại:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <span th:if="${task.status == 'completed'}" class="badge bg-success">
+                                        <i class="fas fa-check"></i> Đã hoàn thành
+                                    </span>
+                                    <span th:if="${task.status == 'pending'}" class="badge bg-warning">
+                                        <i class="fas fa-clock"></i> Chờ thực hiện
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4">
+                                    <strong>Thời lượng:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <span th:text="${task.durationMinutes}">30</span> phút
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4">
+                                    <strong>Thời gian bắt đầu:</strong>
+                                </div>
+                                <div class="col-sm-8">
+                                    <span th:text="${#temporals.format(task.startTime, 'dd/MM/yyyy HH:mm')}">01/01/2024 08:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
